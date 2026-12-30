@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabletop52 card shuffler</title>
+<meta name="description" content="An automatic shuffler for one 52-card deck. An independent student engineering project, designed and simulated, not built yet.">
+<style>
+:root{color-scheme:light;--ink:#181c21;--soft:#5b636c;--paper:#f2f1ee;--dark:#1b1f24;--orange:#b8430c;--teal:#0c6868}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+h1,h2,h3,p,ol,ul{margin:0}
+h1{font-size:clamp(48px,7vw,92px);line-height:1;letter-spacing:-.035em}
+h2{font-size:clamp(32px,4vw,50px);line-height:1.05;letter-spacing:-.025em;max-width:18ch}
+h3{font-size:21px;line-height:1.25}
+.band{padding:clamp(56px,8vw,112px) max(5vw,20px)}
+.in{max-width:1240px;margin:auto}
+nav{position:absolute;z-index:2;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:0 28px;align-items:center;padding:16px max(5vw,20px)}
+nav b{margin-right:auto;font-size:19px}
+nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{position:relative;min-height:min(92vh,900px);display:flex;align-items:center;overflow:hidden;background:#c9cacb}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f2f1eef2 0,#f2f1eecc 30%,#f2f1ee00 58%)}
+.hero div{position:relative;z-index:1;padding:110px max(5vw,20px) 60px;max-width:640px}
+.hero p{font-size:clamp(19px,2vw,24px);line-height:1.4;margin-top:20px;max-width:25ch}
+.hero small{display:inline-block;margin-top:28px;font-size:15px;color:var(--soft);max-width:36ch}
+.steps{list-style:none;padding:0;margin-top:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.steps li{border-top:4px solid var(--ink);padding-top:18px}.steps p{color:var(--soft);margin-top:8px}
+.dark{background:var(--dark);color:#f2f1ee}.dark .s{color:#b4bac1}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin:48px 0 40px}
+.nums b{display:block;font-size:clamp(52px,7.4vw,104px);line-height:1;letter-spacing:-.045em}
+.nums p{margin-top:12px;max-width:26ch}
+.motors{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.motors img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.motors>div{background:var(--orange);color:#fff;padding:clamp(40px,6vw,88px) max(4vw,20px)}
+dl{margin:34px 0 0}dt{font-weight:700;font-size:21px;margin-top:22px}dd{margin:2px 0 0}
+.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px);align-items:center}
+.box img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:56% 50%}
+.road{padding:0;margin-top:30px;list-style:none}.road li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:14px 0;border-top:1px solid #c9c8c3}
+.road b{color:var(--teal)}.road .n{color:var(--orange)}.road .l{color:var(--soft)}
+footer{background:var(--dark);color:#f2f1ee;padding:44px max(5vw,20px)}footer .in{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}footer span{color:#b4bac1}
+@media(max-width:860px){
+ .hero{display:block;min-height:0;background:var(--paper)}.hero::after{display:none}
+ .hero div{padding:92px 20px 28px}.hero video{position:static;height:auto;aspect-ratio:1.15;object-position:76% 50%}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}.motors,.box{grid-template-columns:minmax(0,1fr)}.motors img{aspect-ratio:4/3}
+}
+@media(max-width:560px){nav a{display:none}.steps,.nums{grid-template-columns:minmax(0,1fr)}.nums{gap:32px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><b>Tabletop52</b><a href="#how">How it works</a><a href="#motors">Motors</a><a href="#progress">Progress</a></nav>
+<main>
+<header class="hero">
+ <div><h1>Tabletop52</h1><p>An automatic shuffler for one 52-card deck, designed for a home poker table.</p><small>What you see is a simulation at real speed. Nothing physical has been built yet.</small></div>
+ <video src="clip.mp4" poster="clip.jpg" muted loop playsinline autoplay aria-label="Simulation of the shuffler: a wheel of card slots turns while cards slide out into a pile"></video>
+</header>
+<section class="band" id="how"><div class="in">
+ <h2>One deck in, one button, one shuffled deck out</h2>
+ <ol class="steps">
+  <li><h3>Pick the order</h3><p>The computer chooses one random order for all 52 cards before anything moves.</p></li>
+  <li><h3>Read each card</h3><p>A camera looks at every card, so the machine knows which one it is holding.</p></li>
+  <li><h3>Sort into the wheel</h3><p>The wheel turns to the chosen slot and rollers slide the card in.</p></li>
+  <li><h3>Stack the pile</h3><p>Cards come back out in the chosen order and a press squares the pile.</p></li>
+ </ol>
+</div></section>
+<section class="band dark"><div class="in">
+ <h2>What the simulation says so far</h2>
+ <div class="nums">
+  <div><b>54 s</b><p>for a full shuffle. 95 of 100 normal decks finish within 54.1 seconds.</p></div>
+  <div><b>0</b><p>stops in 96,000 simulated normal decks.</p></div>
+  <div><b>21</b><p>stops in 96,000 rough decks, with less grip, more static and crooked cards.</p></div>
+ </div>
+ <p class="s">These are computer results, not real-life jam rates. Real cards will be harder, and that is what the first tests are for.</p>
+</div></section>
+<section class="motors" id="motors">
+ <img src="motor.jpg" alt="Simulated close-up of the wheel motor under the card wheel" loading="lazy">
+ <div><h2>Four motors, one wheel</h2>
+ <dl><dt>23HS22-2804S</dt><dd>Turns the whole wheel through an 8 to 1 belt, run by a DM542T driver.</dd>
+ <dt>17HS19-2004S1, feed</dt><dd>Turns the pickup and the rollers.</dd>
+ <dt>17HS19-2004S1, push</dt><dd>Slides cards out of the wheel.</dd>
+ <dt>17HS19-2004S1, gate</dt><dd>Works the doors, the press and the card stop.</dd></dl></div>
+</section>
+<section class="band" id="progress"><div class="in box">
+ <div><h2>Where it stands</h2>
+ <ul class="road"><li><b>Done</b><span>Design and simulation</span></li><li><b class="n">Next</b><span>Tests with real cards by hand</span></li><li><b class="l">Then</b><span>A small test rig, then the full machine</span></li><li><b class="l">Later</b><span>If it works, machines for the poker club at Santa Clara University</span></li></ul></div>
+ <img src="cover.jpg" alt="Simulated picture of the shuffler with its dark cover on" loading="lazy">
+</div></section>
+</main>
+<footer><div class="in"><b>Robin O’Grady</b><span>Santa Clara University</span><span>Independent student engineering project</span></div></footer>
+<script>{const v=document.querySelector('video');if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.removeAttribute('autoplay');v.pause();v.controls=true}}</script>
+</body>
+</html>
